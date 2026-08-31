@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon 卡池 EV 與極限套利專家 App</title>
+    <style>
+        :root {
+            --primary: #1565c0;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --warning: #ef6c00;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 12px;
+            color: #333;
+        }
+        .container {
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 14px;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+            color: #1a1a1a;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge-header {
+            font-size: 0.75rem;
+            background: #e8f0fe;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 12px 0 4px 0;
+            font-size: 0.88rem;
+            color: #444;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .prize-row {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1fr auto;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .prize-row input {
+            margin: 0;
+        }
+        .btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn:active {
+            opacity: 0.8;
+        }
+        .btn-add {
+            background: #e3f2fd;
+            color: var(--primary);
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn-del {
+            background: #ffebee;
+            color: var(--danger);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .btn-sim {
+            background: #f3e5f5;
+            color: #7b1fa2;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .result-box {
+            text-align: center;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+        .status-buy { background: var(--success); }
+        .status-single { background: var(--primary); }
+        .status-pass { background: var(--danger); }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #ddd;
+        }
+        .stat-item.highlight {
+            border-left-color: var(--primary);
+        }
+        .stat-item.alert {
+            border-left-color: var(--warning);
+            background: #fff8e1;
+        }
+        .sim-results {
+            margin-top: 10px;
+            padding: 12px;
+            background: #f3e5f5;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .quick-presets {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+        .preset-chip {
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            user-select: none;
+        }
+        .preset-chip:active {
+            background: #d0d0d0;
+        }
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+        .flex-row > div {
+            flex: 1;
+        }
+        .sub-text {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        .mode-toggle {
+            display: flex;
+            background: #eee;
+            border-radius: 8px;
+            padding: 3px;
+            margin-bottom: 12px;
+        }
+        .mode-btn {
+            flex: 1;
+            text-align: center;
+            padding: 6px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            color: #666;
+        }
+        .mode-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. 彩池基本設定 -->
+    <div class="card">
+        <h2>1. 彩池基本設定 <span class="badge-header">自動儲存</span></h2>
+        <div class="flex-row">
+            <div>
+                <label>每口價錢 (HKD)</label>
+                <input type="number" id="pricePerTicket" value="100">
+            </div>
+            <div>
+                <label>剩餘總口數</label>
+                <input type="number" id="remainingTickets" value="15">
+            </div>
+        </div>
+        <div class="flex-row">
+            <div>
+                <label>變現折算折扣</label>
+                <select id="discountRate">
+                    <option value="0.85" selected>85折 (標準二手市價)</option>
+                    <option value="0.80">80折 (快速套現/高郵費)</option>
+                    <option value="0.90">90折 (熱門卡/自留面交)</option>
+                    <option value="1.00">100折 (不折算市值)</option>
+                </select>
+            </div>
+            <div>
+                <label>最後賞警戒線</label>
+                <input type="number" id="lastAwardThreshold" value="10">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 剩餘獎賞與價值 -->
+    <div class="card">
+        <h2>2. 剩餘獎賞與價值</h2>
+        
+        <!-- 新增：輸入模式切換器 -->
+        <div class="mode-toggle">
+            <div id="btnModeList" class="mode-btn active" onclick="switchInputMode('list')">逐項列出獎賞</div>
+            <div id="btnModeDirect" class="mode-btn" onclick="switchInputMode('direct')">⚡ 直接填寫獎賞總值</div>
+        </div>
+
+        <!-- 模式 A：逐項填寫 -->
+        <div id="inputModeList">
+            <label>熱門卡快捷庫 (點擊自動填入)：</label>
+            <div class="quick-presets" id="presetChips"></div>
+
+            <div id="prizeList"></div>
+            <button class="btn btn-add" onclick="addPrize()">+ 新增獎項項目</button>
+        </div>
+
+        <!-- 模式 B：直接填寫總值 -->
+        <div id="inputModeDirect" style="display: none;">
+            <label>剩餘所有卡片（含最後賞）總市場價值 (HKD)</label>
+            <input type="number" id="directTotalVal" value="2000" placeholder="例如：2500">
+            <div class="sub-text" style="margin-top: 6px;">適用於店家已明確計算總價，或你已自行心算好賞池總值時使用。</div>
+        </div>
+    </div>
+
+    <!-- 3. EV 與包池槓桿分析 -->
+    <div class="card">
+        <h2>3. 期望值 (EV) 與包池槓桿</h2>
+        <div id="resultBox" class="result-box" style="background: #eee;">
+            <span id="statusBadge" class="badge status-pass">計算中...</span>
+            <div class="stat-grid">
+                <div class="stat-item">包池總成本: <b id="totalCost">$0</b></div>
+                <div class="stat-item">卡片總市值: <b id="totalMarketVal">$0</b></div>
+                <div class="stat-item highlight">折算後變現淨值: <b id="totalRealVal">$0</b></div>
+                <div class="stat-item highlight">每口真實 EV: <b id="evPerTicket">$0</b></div>
+            </div>
+        </div>
+
+        <div id="lastAwardLeverageBox" class="stat-item alert" style="margin-top: 10px; display: none;">
+            <b style="color: var(--warning);">⚡ 「最後賞」連動槓桿分析：</b>
+            <div id="lastAwardAnalysis" style="margin-top: 5px; font-size: 0.85rem; line-height: 1.4;">--</div>
+        </div>
+    </div>
+
+    <!-- 4. 蒙地卡羅動態模擬器 -->
+    <div class="card">
+        <h2>4. 蒙地卡羅 (Monte Carlo) 實測模擬器</h2>
+        <div class="sub-text">模擬進行 1,000 次隨機抽卡，評估單抽/少抽風險與保本機率。</div>
+        <div class="flex-row" style="margin-top: 10px;">
+            <div>
+                <label>擬抽口數</label>
+                <input type="number" id="simPulls" value="3" min="1">
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+                <button class="btn btn-sim" onclick="runMonteCarlo()">🎲 進行 1,000 次模擬</button>
+            </div>
+        </div>
+
+        <div id="simResults" class="sim-results" style="display: none;">
+            <div><b>📊 抽 <span id="simCount">0</span> 口模擬結果 (1,000次平均)：</b></div>
+            <div style="margin-top: 6px; line-height: 1.5;">
+                • 不虧錢機率 (保本率)：<b id="simWinRate" style="color: var(--success);">0%</b><br>
+                • 期望平均收益：<b id="simAvgReturn">$0</b><br>
+                • 抽中任意「大賞 (≥$300)」機率：<b id="simHitBigPrize">0%</b><br>
+                • 平均幾抽能中 1 張大賞：<b id="simAvgPullsPerHit">0 抽</b>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentMode = 'list'; // 'list' 或 'direct'
+const defaultPresets = [
+    { name: "噴火龍 ex SAR", val: 1200 },
+    { name: "莉莉艾 (Lillie)", val: 2500 },
+    { name: "皮卡丘 AR", val: 350 },
+    { name: "奇樹 SAR", val: 800 },
+    { name: "最後賞 (Last)", val: 800 },
+    { name: "底卡/細賞", val: 10 }
+];
+
+window.onload = function() {
+    bindEvents();
+    loadLocalStorage();
+    renderPresets();
+    calculate();
+};
+
+function bindEvents() {
+    document.getElementById('pricePerTicket').addEventListener('input', calculate);
+    document.getElementById('remainingTickets').addEventListener('input', calculate);
+    document.getElementById('discountRate').addEventListener('change', calculate);
+    document.getElementById('lastAwardThreshold').addEventListener('input', calculate);
+    document.getElementById('directTotalVal').addEventListener('input', calculate);
+}
+
+function switchInputMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnModeList').className = 'mode-btn' + (mode === 'list' ? ' active' : '');
+    document.getElementById('btnModeDirect').className = 'mode-btn' + (mode === 'direct' ? ' active' : '');
+    document.getElementById('inputModeList').style.display = mode === 'list' ? 'block' : 'none';
+    document.getElementById('inputModeDirect').style.display = mode === 'direct' ? 'block' : 'none';
+    calculate();
+}
+
+function renderPresets() {
+    const chipContainer = document.getElementById('presetChips');
+    chipContainer.innerHTML = '';
+    
+    defaultPresets.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = 'preset-chip';
+        chip.innerText = `${item.name} ($${item.val})`;
+        chip.onclick = function() {
+            addPrize(item.name, item.val, 1);
+        };
+        chipContainer.appendChild(chip);
+    });
+}
+
+function addPrize(name = '', val = 0, qty = 1) {
+    const list = document.getElementById('prizeList');
+    const div = document.createElement('div');
+    div.className = 'prize-row';
+    div.innerHTML = `
+        <input type="text" placeholder="獎項" value="${name}" class="prize-name">
+        <input type="number" placeholder="價值" class="prize-val" value="${val}">
+        <input type="number" placeholder="數量" class="prize-qty" value="${qty}">
+        <button class="btn btn-del" type="button">X</button>
+    `;
+    
+    // 綁定動態輸入監聽
+    const inputs = div.querySelectorAll('input');
+    inputs.forEach(i => i.addEventListener('input', calculate));
+    
+    div.querySelector('.btn-del').onclick = function() {
+        div.remove();
+        calculate();
+    };
+
+    list.appendChild(div);
+    calculate();
+}
+
+function calculate() {
+    const price = parseFloat(document.getElementById('pricePerTicket').value) || 0;
+    const tickets = parseFloat(document.getElementById('remainingTickets').value) || 0;
+    const discount = parseFloat(document.getElementById('discountRate').value) || 0.85;
+    const threshold = parseFloat(document.getElementById('lastAwardThreshold').value) || 10;
+
+    let totalMarketVal = 0;
+
+    if (currentMode === 'list') {
+        const vals = document.querySelectorAll('.prize-val');
+        const qtys = document.querySelectorAll('.prize-qty');
+        vals.forEach((valInput, index) => {
+            const v = parseFloat(valInput.value) || 0;
+            const q = parseFloat(qtys[index].value) || 0;
+            totalMarketVal += v * q;
+        });
+    } else {
+        totalMarketVal = parseFloat(document.getElementById('directTotalVal').value) || 0;
+    }
+
+    const totalCost = price * tickets;
+    const totalRealVal = totalMarketVal * discount;
+    const evPerTicket = tickets > 0 ? (totalRealVal / tickets) : 0;
+
+    document.getElementById('totalCost').innerText = '$' + totalCost.toFixed(0);
+    document.getElementById('totalMarketVal').innerText = '$' + totalMarketVal.toFixed(0);
+    document.getElementById('totalRealVal').innerText = '$' + totalRealVal.toFixed(0);
+    document.getElementById('evPerTicket').innerText = '$' + evPerTicket.toFixed(1);
+
+    const badge = document.getElementById('statusBadge');
+    if (tickets <= 0 || price <= 0) {
+        badge.className = 'badge status-pass';
+        badge.innerText = '請輸入正確資料';
+    } else if (totalRealVal > totalCost) {
+        badge.className = 'badge status-buy';
+        badge.innerText = '🔥 建議直接「包池」無風險套利！ (+EV)';
+    } else if (evPerTicket > price) {
+        badge.className = 'badge status-single';
+        badge.innerText = '🎯 值得單抽 / 試手氣 (+EV)';
+    } else {
+        badge.className = 'badge status-pass';
+        badge.innerText = '❌ 期望值過低，建議放棄 (-EV)';
+    }
+
+    analyzeLastAwardLeverage(tickets, price, totalRealVal, discount, threshold);
+    saveLocalStorage();
+}
+
+function analyzeLastAwardLeverage(tickets, price, totalRealVal, discount, threshold) {
+    const leverageBox = document.getElementById('lastAwardLeverageBox');
+    const leverageAnalysis = document.getElementById('lastAwardAnalysis');
+
+    if (tickets <= 0 || price <= 0) {
+        leverageBox.style.display = 'none';
+        return;
+    }
+
+    leverageBox.style.display = 'block';
+    const currentProfit = totalRealVal - (price * tickets);
+
+    if (currentProfit > 0) {
+        leverageAnalysis.innerHTML = `目前彩池已處於<b>正期望值套利區</b>！包池預計可淨賺 <b style="color:var(--success)">+$${currentProfit.toFixed(0)}</b>。`;
+        return;
+    }
+
+    const avgBaseVal = 10 * discount; 
+    const loss = (price * tickets) - totalRealVal; 
+    const costPerDraftLoss = price - avgBaseVal;
+
+    if (costPerDraftLoss <= 0) {
+        leverageAnalysis.innerHTML = `底卡價值極高，彩池屬性特殊。`;
+        return;
+    }
+
+    const draftsNeededToWait = Math.ceil(loss / costPerDraftLoss);
+    const targetRemainingTickets = tickets - draftsNeededToWait;
+
+    if (targetRemainingTickets > 0) {
+        leverageAnalysis.innerHTML = `
+            • 當前包池淨虧損約 $${loss.toFixed(0)}。<br>
+            • 🎯 <b>最佳現場埋伏策略：</b> 等其他玩家再抽 <b>${draftsNeededToWait} 口</b>（池內剩 <b>${targetRemainingTickets} 口</b> 時），即可觸發<b>「無風險包池套利」</b>！<br>
+            ${tickets <= threshold ? `<span style="color:var(--danger)">⚠️ 彩池已進入警戒線 (${tickets}口 $\\le$ ${threshold}口)，請緊盯現場形勢！</span>` : ''}
+        `;
+    } else {
+        leverageAnalysis.innerHTML = `目前大賞總值過低，即使只剩最後 1-2 口也不值得包池。建議徹底放棄此池。`;
+    }
+}
+
+function runMonteCarlo() {
+    const simPulls = parseInt(document.getElementById('simPulls').value) || 1;
+    const price = parseFloat(document.getElementById('pricePerTicket').value) || 0;
+    const tickets = parseFloat(document.getElementById('remainingTickets').value) || 0;
+    const discount = parseFloat(document.getElementById('discountRate').value) || 0.85;
+
+    if (simPulls <= 0 || tickets <= 0 || simPulls > tickets) {
+        alert('請輸入有效的擬抽口數 (需小於剩餘總口數)');
+        return;
+    }
+
+    const pool = [];
+    if (currentMode === 'list') {
+        const vals = document.querySelectorAll('.prize-val');
+        const qtys = document.querySelectorAll('.prize-qty');
+        vals.forEach((valInput, index) => {
+            const v = (parseFloat(valInput.value) || 0) * discount;
+            const q = parseFloat(qtys[index].value) || 0;
+            for (let i = 0; i < q; i++) pool.push(v);
+        });
+    } else {
+        const totalVal = (parseFloat(document.getElementById('directTotalVal').value) || 0) * discount;
+        const avgVal = totalVal / tickets;
+        for (let i = 0; i < tickets; i++) pool.push(avgVal);
+    }
+
+    if (pool.length === 0) {
+        alert('卡池內無有效獎項');
+        return;
+    }
+
+    const cost = simPulls * price;
+    let winCount = 0;
+    let totalReturnSum = 0;
+    let hitBigPrizeCount = 0;
+
+    const SIM_TIMES = 1000;
+
+    for (let sim = 0; sim < SIM_TIMES; sim++) {
+        const currentPool = [...pool];
+        let currentReturn = 0;
+        let hitBigInThisSim = false;
+
+        for (let p = 0; p < simPulls; p++) {
+            if (currentPool.length === 0) break;
+            const randIndex = Math.floor(Math.random() * currentPool.length);
+            const prizeVal = currentPool.splice(randIndex, 1)[0];
+            
+            currentReturn += prizeVal;
+            if (prizeVal >= (300 * discount)) {
+                hitBigInThisSim = true;
+            }
+        }
+
+        totalReturnSum += currentReturn;
+        if (currentReturn >= cost) winCount++;
+        if (hitBigInThisSim) hitBigPrizeCount++;
+    }
+
+    document.getElementById('simResults').style.display = 'block';
+    document.getElementById('simCount').innerText = simPulls;
+    
+    document.getElementById('simWinRate').innerText = ((winCount / SIM_TIMES) * 100).toFixed(1) + '%';
+    document.getElementById('simAvgReturn').innerText = '$' + (totalReturnSum / SIM_TIMES).toFixed(0) + ' (成本 $' + cost + ')';
+    document.getElementById('simHitBigPrize').innerText = ((hitBigPrizeCount / SIM_TIMES) * 100).toFixed(1) + '%';
+    
+    const avgPullsForBig = hitBigPrizeCount > 0 ? (simPulls / (hitBigPrizeCount / SIM_TIMES)).toFixed(1) : '無法預估';
+    document.getElementById('simAvgPullsPerHit').innerText = avgPullsForBig + ' 抽';
+}
+
+function saveLocalStorage() {
+    const data = {
+        price: document.getElementById('pricePerTicket').value,
+        tickets: document.getElementById('remainingTickets').value,
+        discount: document.getElementById('discountRate').value,
+        threshold: document.getElementById('lastAwardThreshold').value,
+        directVal: document.getElementById('directTotalVal').value,
+        mode: currentMode,
+        prizes: []
+    };
+
+    const names = document.querySelectorAll('.prize-name');
+    const vals = document.querySelectorAll('.prize-val');
+    const qtys = document.querySelectorAll('.prize-qty');
+
+    names.forEach((n, idx) => {
+        data.prizes.push({
+            name: n.value,
+            val: vals[idx].value,
+            qty: qtys[idx].value
+        });
+    });
+
+    localStorage.setItem('pokemon_ev_app_fix_data', JSON.stringify(data));
+}
+
+function loadLocalStorage() {
+    const raw = localStorage.getItem('pokemon_ev_app_fix_data');
+    if (!raw) {
+        addPrize('頭賞 (Charizard SAR)', 1200, 1);
+        addPrize('最後賞 (Last賞)', 800, 1);
+        addPrize('細賞/底卡', 10, 13);
+        return;
+    }
+
+    try {
+        const data = JSON.parse(raw);
+        document.getElementById('pricePerTicket').value = data.price || 100;
+        document.getElementById('remainingTickets').value = data.tickets || 15;
+        document.getElementById('discountRate').value = data.discount || 0.85;
+        document.getElementById('lastAwardThreshold').value = data.threshold || 10;
+        document.getElementById('directTotalVal').value = data.directVal || 2000;
+
+        if (data.mode) switchInputMode(data.mode);
+
+        const list = document.getElementById('prizeList');
+        list.innerHTML = '';
+        if (data.prizes && data.prizes.length > 0) {
+            data.prizes.forEach(p => addPrize(p.name, p.val, p.qty));
+        } else {
+            addPrize('頭賞 (Charizard SAR)', 1200, 1);
+            addPrize('最後賞 (Last賞)', 800, 1);
+            addPrize('細賞/底卡', 10, 13);
+        }
+    } catch(e) {
+        console.error(e);
+    }
+}
+</script>
+
+</body>
+</html>
